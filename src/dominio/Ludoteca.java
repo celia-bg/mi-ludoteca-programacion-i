@@ -1,5 +1,8 @@
 package dominio;
 
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
 import java.util.ArrayList;
 
 public class Ludoteca {
@@ -54,6 +57,17 @@ public class Ludoteca {
             }
         }
         return mejor;
+    }
+
+    public void guardar(String ruta) {
+        try (PrintWriter pw = new PrintWriter(new FileWriter(ruta))) {
+            for (Videojuego v : videojuegos) {
+                pw.println(v.aLinea());
+            }
+            System.out.println("Ludoteca guardada en " + ruta);
+        } catch (IOException e) {
+            System.out.println("Error al guardar en " + ruta + ": " + e.getMessage());
+        }
     }
 
     @Override
