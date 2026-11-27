@@ -12,6 +12,11 @@ public class VideojuegoOnline extends Videojuego {
     public int getNumeroJugadores() { return numeroJugadores; }
 
     @Override
+    public String aLinea() {
+        return super.aLinea() + ";" + numeroJugadores;
+    }
+
+    @Override
     public String descripcion() {
         return super.descripcion() + " - Jugadores: " + numeroJugadores;
     }

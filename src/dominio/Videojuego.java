@@ -70,6 +70,13 @@ public class Videojuego{
     public String descripcion() {
         return toString();
     }
+    
+
+    
+
+    public String aLinea() {
+        return titulo + ";" + plataforma + ";" + puntuacion + ";" + horasJugadas;
+    }
 
     public void mostrarFicha() {
         System.out.println(descripcion());
