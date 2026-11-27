@@ -6,6 +6,10 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 
 public class Ludoteca {
@@ -74,28 +78,51 @@ public class Ludoteca {
     }
 
     public void cargar(String ruta) {
-        videojuegos.clear();
-
         File fichero = new File(ruta);
         if (!fichero.exists()) {
             System.out.println("No existe el fichero " + ruta + ". Se empieza con la ludoteca vacía.");
             return;
         }
 
+        // Se lee primero a una lista temporal: si el fichero está a medias o roto,
+        // la colección real no se toca y la ludoteca no queda en un estado inconsistente.
+        ArrayList<Videojuego> leidos = new ArrayList<>();
+        int numeroLinea = 0;
+
         try (BufferedReader br = new BufferedReader(new FileReader(fichero))) {
             String linea;
             while ((linea = br.readLine()) != null) {
+                numeroLinea++;
                 if (linea.isBlank()) {
                     continue;
                 }
-                videojuegos.add(crearDesdeLinea(linea));
+                leidos.add(crearDesdeLinea(linea));
             }
         } catch (IOException e) {
-            videojuegos.clear();
+            System.out.println("Error de lectura en " + ruta + ": " + e.getMessage());
             System.out.println("No se ha podido abrir el fichero de datos. Se iniciará una nueva ludoteca vacía.");
+            return;
         } catch (IllegalArgumentException e) { // incluye NumberFormatException
-            videojuegos.clear();
+            System.out.println("Línea " + numeroLinea + " incorrecta en " + ruta + ": " + e.getMessage());
             System.out.println("No se ha podido abrir el fichero de datos. Se iniciará una nueva ludoteca vacía.");
+            guardarCopiaDeSeguridad(fichero);
+            return;
+        }
+
+        // Todo ha ido bien: ahora sí se sustituye la colección real
+        videojuegos = leidos;
+        System.out.println("Cargados " + leidos.size() + " juegos desde " + ruta);
+    }
+
+    // Al salir se guardará la ludoteca vacía encima del fichero roto; se hace antes
+    // una copia para no perder los juegos que sí estaban bien y poder arreglarlo a mano.
+    private void guardarCopiaDeSeguridad(File fichero) {
+        Path copia = Paths.get(fichero.getPath() + ".corrupto");
+        try {
+            Files.copy(fichero.toPath(), copia, StandardCopyOption.REPLACE_EXISTING);
+            System.out.println("Se ha guardado una copia del fichero original en " + copia);
+        } catch (IOException e) {
+            System.out.println("No se ha podido hacer copia del fichero original: " + e.getMessage());
         }
     }
 
@@ -121,7 +148,6 @@ public class Ludoteca {
                 return new VideojuegoEstrategia(campos[1], campos[2], Integer.parseInt(campos[3]),
                         Integer.parseInt(campos[4]), campos[5]);
             default:
-                // Videojuego base: su línea no lleva tipo (titulo;plataforma;puntuacion;horas)
                 comprobarCampos(campos, 4);
                 return new Videojuego(campos[0], campos[1], Integer.parseInt(campos[2]),
                         Integer.parseInt(campos[3]));
