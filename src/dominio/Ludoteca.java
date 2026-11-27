@@ -1,5 +1,8 @@
 package dominio;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -67,6 +70,68 @@ public class Ludoteca {
             System.out.println("Ludoteca guardada en " + ruta);
         } catch (IOException e) {
             System.out.println("Error al guardar en " + ruta + ": " + e.getMessage());
+        }
+    }
+
+    public void cargar(String ruta) {
+        videojuegos.clear();
+
+        File fichero = new File(ruta);
+        if (!fichero.exists()) {
+            System.out.println("No existe el fichero " + ruta + ". Se empieza con la ludoteca vacía.");
+            return;
+        }
+
+        try (BufferedReader br = new BufferedReader(new FileReader(fichero))) {
+            String linea;
+            while ((linea = br.readLine()) != null) {
+                if (linea.isBlank()) {
+                    continue;
+                }
+                videojuegos.add(crearDesdeLinea(linea));
+            }
+        } catch (IOException e) {
+            videojuegos.clear();
+            System.out.println("No se ha podido abrir el fichero de datos. Se iniciará una nueva ludoteca vacía.");
+        } catch (IllegalArgumentException e) { // incluye NumberFormatException
+            videojuegos.clear();
+            System.out.println("No se ha podido abrir el fichero de datos. Se iniciará una nueva ludoteca vacía.");
+        }
+    }
+
+    private Videojuego crearDesdeLinea(String linea) {
+        String[] campos = linea.split(";");
+        String tipo = campos[0];
+
+        switch (tipo) {
+            case "ONLINE":
+                comprobarCampos(campos, 6);
+                return new VideojuegoOnline(campos[1], campos[2], Integer.parseInt(campos[3]),
+                        Integer.parseInt(campos[4]), Integer.parseInt(campos[5]));
+            case "ROL":
+                comprobarCampos(campos, 6);
+                return new VideojuegoRol(campos[1], campos[2], Integer.parseInt(campos[3]),
+                        Integer.parseInt(campos[4]), Integer.parseInt(campos[5]));
+            case "DEPORTIVO":
+                comprobarCampos(campos, 6);
+                return new VideojuegoDeportivo(campos[1], campos[2], Integer.parseInt(campos[3]),
+                        Integer.parseInt(campos[4]), campos[5]);
+            case "ESTRATEGIA":
+                comprobarCampos(campos, 6);
+                return new VideojuegoEstrategia(campos[1], campos[2], Integer.parseInt(campos[3]),
+                        Integer.parseInt(campos[4]), campos[5]);
+            default:
+                // Videojuego base: su línea no lleva tipo (titulo;plataforma;puntuacion;horas)
+                comprobarCampos(campos, 4);
+                return new Videojuego(campos[0], campos[1], Integer.parseInt(campos[2]),
+                        Integer.parseInt(campos[3]));
+        }
+    }
+
+    private void comprobarCampos(String[] campos, int esperados) {
+        if (campos.length != esperados) {
+            throw new IllegalArgumentException("Se esperaban " + esperados
+                    + " campos y hay " + campos.length);
         }
     }
 
