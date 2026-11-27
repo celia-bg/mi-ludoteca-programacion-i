@@ -11,6 +11,11 @@ public class VideojuegoRol extends Videojuego {
 
     public int getNumeroMisiones() { return numeroMisiones; }
 
+    @Override
+    public String aLinea() {
+        return "ROL;" + super.aLinea() + ";" + numeroMisiones;
+    }
+
     // Ampliación: descripcion() específico
     @Override
     public String descripcion() {

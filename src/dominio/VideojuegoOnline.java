@@ -13,7 +13,7 @@ public class VideojuegoOnline extends Videojuego {
 
     @Override
     public String aLinea() {
-        return super.aLinea() + ";" + numeroJugadores;
+        return "ONLINE;" + super.aLinea() + ";" + numeroJugadores;
     }
 
     @Override

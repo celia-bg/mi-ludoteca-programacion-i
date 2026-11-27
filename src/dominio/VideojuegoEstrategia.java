@@ -12,6 +12,11 @@ public class VideojuegoEstrategia extends Videojuego {
     public String getTipoEstrategia() { return tipoEstrategia; }
 
     @Override
+    public String aLinea() {
+        return "ESTRATEGIA;" + super.aLinea() + ";" + tipoEstrategia;
+    }
+
+    @Override
     public String descripcion() {
         return super.descripcion() + " - Tipo de estrategia: " + tipoEstrategia;
     }

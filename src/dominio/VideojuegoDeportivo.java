@@ -12,6 +12,11 @@ public class VideojuegoDeportivo extends Videojuego {
     public String getDeporte() { return deporte; }
 
     @Override
+    public String aLinea() {
+        return "DEPORTIVO;" + super.aLinea() + ";" + deporte;
+    }
+
+    @Override
     public String descripcion() {
         return super.descripcion() + " - Deporte: " + deporte;
     }
